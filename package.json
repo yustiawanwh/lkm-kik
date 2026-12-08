@@ -1,12 +1,13 @@
 {
   "name": "brantas-venture-studio",
   "version": "1.2.0",
-  "description": "LKPD Interaktif Bertema Inkubator Bisnis — Mapel KIK Fase F SMK/MAK",
+  "description": "LKM Interaktif Bertema Inkubator Bisnis — Mapel KIK Fase F SMK/MAK",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "periksa": "node alat/periksa-kode.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0"
