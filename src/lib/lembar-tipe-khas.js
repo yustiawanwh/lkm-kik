@@ -40,13 +40,18 @@ export function BENAR(nilai) {
   return t !== '' && t !== '0' && t !== 'false';
 }
 
+// Isi <textarea> HARUS diberikan sebagai teks anak, bukan lewat prop value:
+// textarea tidak punya atribut value, sehingga setAttribute('value', …) hanya
+// menempelkan atribut yang diabaikan peramban dan kotaknya tampil kosong.
+// Jawaban murid tetap tersimpan, tetapi lenyap dari layar saat lembar dibuka
+// ulang — dan itu tidak bisa dibedakan dari gagal simpan.
 function kotakTeks(path, data, bisaEdit, onUbah, placeholder) {
   return el('textarea', {
     ...atributJalur(path),
-    value: getNilaiPath(data, path), disabled: !bisaEdit, placeholder,
+    disabled: !bisaEdit, placeholder,
     style: 'width:100%;min-height:80px;border:1px solid var(--garis);border-radius:var(--radius-sm);padding:8px;font-family:inherit;font-size:13px;resize:vertical;',
     oninput: (e) => onUbah(path, e.target.value)
-  });
+  }, getNilaiPath(data, path));
 }
 
 // ============ 1. Kanvas (Business Model Canvas) ============
@@ -89,10 +94,10 @@ export function gambarKanvas({ struktur, data, bisaEdit, onUbah }) {
     el('div', { style: 'font-size:11px;font-weight:700;color:var(--biru-tua);margin-bottom:4px;' }, b.label),
     el('textarea', {
       ...atributJalur([b.key]),
-      value: getNilaiPath(data, [b.key]), disabled: !bisaEdit,
+      disabled: !bisaEdit,
       style: 'flex:1;width:100%;border:none;background:transparent;font-size:12px;resize:none;font-family:inherit;',
       oninput: (e) => onUbah([b.key], e.target.value)
-    })
+    }, getNilaiPath(data, [b.key]))
   ])));
 }
 
@@ -187,9 +192,9 @@ export function gambarInstrumen({ struktur, data, bisaEdit, onUbah, onTambahBari
       el('label', {}, `${i + 1}. ${p}`),
       el('textarea', {
         ...atributJalur(['jawaban', String(i)]),
-        value: getNilaiPath(data, ['jawaban', String(i)]), disabled: !bisaEdit,
+        disabled: !bisaEdit,
         oninput: (e) => onUbah(['jawaban', String(i)], e.target.value)
-      })
+      }, getNilaiPath(data, ['jawaban', String(i)]))
     ])));
   }
 
@@ -204,7 +209,7 @@ export function gambarInstrumen({ struktur, data, bisaEdit, onUbah, onTambahBari
       ]),
       el('div', { class: 'medan' }, [
         el('label', {}, 'Jawaban / Temuan'),
-        el('textarea', { ...atributJalur(['baris', String(i), 'jawaban']), value: b.jawaban || '', disabled: !bisaEdit, oninput: (e) => onUbah(['baris', String(i), 'jawaban'], e.target.value) })
+        el('textarea', { ...atributJalur(['baris', String(i), 'jawaban']), disabled: !bisaEdit, oninput: (e) => onUbah(['baris', String(i), 'jawaban'], e.target.value) }, b.jawaban || '')
       ])
     ])),
     bisaEdit ? el('button', { class: 'tombol tombol-sekunder tombol-kecil', onclick: onTambahBaris }, '+ Tambah Pertanyaan') : null

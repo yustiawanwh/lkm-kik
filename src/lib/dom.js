@@ -12,6 +12,18 @@ export function el(tag, props = {}, children = []) {
       node.className = val;
     } else if (key.startsWith('on') && typeof val === 'function') {
       node.addEventListener(key.slice(2).toLowerCase(), val);
+    } else if (key === 'value' && tag === 'textarea' && val !== undefined && val !== null) {
+      // <textarea> TIDAK punya atribut value. Isi awalnya berasal dari teks
+      // anaknya, jadi setAttribute('value', …) hanya menempelkan atribut yang
+      // diabaikan peramban dan kotaknya tampil kosong.
+      //
+      // Ini pernah membuat Kanvas (BMC), Tahapan, dan Instrumen Wawancara
+      // tampak tidak bisa disimpan: jawaban murid sebenarnya sudah masuk
+      // basis data, tetapi hilang dari layar begitu lembarnya dibuka ulang —
+      // dan dari sisi murid maupun guru, itu tidak bisa dibedakan dari gagal
+      // simpan. Ditangani di sini, bukan di tiap pemanggil, supaya kekeliruan
+      // yang sama tidak bisa muncul lagi lewat tipe lembar baru.
+      node.textContent = String(val);
     } else if (val !== undefined && val !== null && val !== false) {
       node.setAttribute(key, val === true ? '' : val);
     }
